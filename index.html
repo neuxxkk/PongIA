@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PongIA - Aprendizado por Reforço</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Página Home -->
+        <div id="home-page" class="page active">
+            <div class="header">
+                <h1 class="neon-title">PONG<span class="highlight">IA</span></h1>
+                <p class="subtitle">Inteligência Artificial com Aprendizado por Reforço</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-games">0</div>
+                    <div class="stat-label">Jogos Treinados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="best-score">0</div>
+                    <div class="stat-label">Melhor Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-score">0.00</div>
+                    <div class="stat-label">Pontuação Média</div>
+                </div>
+            </div>
+            </div>
+
+            <div class="menu">
+                <button class="menu-btn" onclick="showPage('training-page')">
+                    <span class="icon">🤖</span>
+                    <span class="text">Treinar IA</span>
+                    <span class="desc">Simule milhares de jogos e veja a IA aprender</span>
+                </button>
+                
+                <button class="menu-btn" onclick="showPage('play-page')">
+                    <span class="icon">🎮</span>
+                    <span class="text">Jogar contra IA</span>
+                    <span class="desc">Desafie a IA treinada em uma partida épica</span>
+                </button>
+                
+                <button class="menu-btn" onclick="showPage('about-page')">
+                    <span class="icon">📚</span>
+                    <span class="text">Sobre o Projeto</span>
+                    <span class="desc">Saiba mais sobre o algoritmo Q-Learning</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Página de Treinamento -->
+        <div id="training-page" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home-page')">← Voltar</button>
+                <h2 class="page-title">Treinamento da IA</h2>
+            </div>
+
+            <div class="training-container">
+                <div class="training-controls">
+                    <div class="control-group">
+                        <label>Número de Simulações</label>
+                        <input type="number" id="sim-count" value="50000" min="100" max="1000000" step="1000">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Velocidade de Simulação</label>
+                        <select id="sim-speed">
+                            <option value="1">Normal</option>
+                            <option value="5">5x Rápido</option>
+                            <option value="10" selected>10x Rápido</option>
+                            <option value="50">50x Rápido</option>
+                            <option value="100">100x Turbo</option>
+                        </select>
+                    </div>
+
+                    <button class="action-btn" id="start-training-btn" onclick="startTraining()">
+                        <span>🚀 Iniciar Treinamento</span>
+                    </button>
+                    
+                    <button class="action-btn secondary" id="stop-training-btn" onclick="stopTraining()" style="display:none;">
+                        <span>⏸️ Pausar</span>
+                    </button>
+                </div>
+
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span id="progress-text">0%</span>
+                        <span id="progress-games">0 / 10000 jogos</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+
+                <canvas id="training-canvas" width="800" height="300"></canvas>
+
+                <div class="chart-container">
+                    <canvas id="chart-canvas" width="800" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página de Jogo -->
+        <div id="play-page" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home-page')">← Voltar</button>
+                <h2 class="page-title">Jogar contra IA</h2>
+            </div>
+
+            <div class="game-container">
+                <div class="game-info">
+                    <div class="score-panel">
+                        <div class="score-item">
+                            <span class="score-label">IA</span>
+                            <span class="score-value" id="ia-score">0</span>
+                        </div>
+                        <div class="score-separator">:</div>
+                        <div class="score-item">
+                            <span class="score-value" id="player-score">0</span>
+                            <span class="score-label">Você</span>
+                        </div>
+                    </div>
+                </div>
+
+                <canvas id="game-canvas" width="800" height="500"></canvas>
+
+                <div class="game-controls">
+                    <button class="action-btn" onclick="startGame()">
+                        <span id="game-btn-text">🎮 Começar Jogo</span>
+                    </button>
+                    <button class="action-btn secondary" onclick="toggleFullscreen()" id="fullscreen-btn">
+                        <span>⛶ Tela Cheia</span>
+                    </button>
+                    <p class="control-hint">Use as teclas ↑ ↓ ou W S para mover sua raquete | F para tela cheia</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página Sobre -->
+        <div id="about-page" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showPage('home-page')">← Voltar</button>
+                <h2 class="page-title">Sobre o Projeto</h2>
+            </div>
+
+            <div class="about-content">
+                <div class="about-section">
+                    <h3>🤖 O que é este projeto?</h3>
+                    <p>PongIA é uma implementação de <strong>Aprendizado por Reforço (Reinforcement Learning)</strong> aplicado ao clássico jogo Pong. A IA aprende a jogar através do algoritmo <strong>Q-Learning</strong>, sem nenhuma programação explícita de estratégias.</p>
+                </div>
+
+                <div class="about-section">
+                    <h3>🧠 Como funciona o Q-Learning?</h3>
+                    <p>O algoritmo Q-Learning é uma técnica de aprendizado por reforço que permite que um agente aprenda a tomar decisões ótimas através da experiência:</p>
+                    <ul>
+                        <li><strong>Estados:</strong> Posição da bola e da raquete</li>
+                        <li><strong>Ações:</strong> Subir, descer ou ficar parado</li>
+                        <li><strong>Recompensas:</strong> Positivas ao acertar a bola, negativas ao perder</li>
+                        <li><strong>Tabela Q:</strong> Armazena o valor de cada ação em cada estado</li>
+                    </ul>
+                </div>
+
+                <div class="about-section">
+                    <h3>📊 Parâmetros do Algoritmo</h3>
+                    <div class="params-grid">
+                        <div class="param-card">
+                            <div class="param-name">Taxa de Aprendizagem (α)</div>
+                            <div class="param-value">0.1</div>
+                            <div class="param-desc">Controla quanto o agente aprende com novas experiências</div>
+                        </div>
+                        <div class="param-card">
+                            <div class="param-name">Fator de Desconto (γ)</div>
+                            <div class="param-value">0.99</div>
+                            <div class="param-desc">Importância de recompensas futuras vs imediatas</div>
+                        </div>
+                        <div class="param-card">
+                            <div class="param-name">Taxa de Exploração</div>
+                            <div class="param-value">1.0 → 0.01</div>
+                            <div class="param-desc">Diminui gradualmente durante o treinamento</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h3>🚀 Tecnologias Utilizadas</h3>
+                    <div class="tech-tags">
+                        <span class="tech-tag">HTML5 Canvas</span>
+                        <span class="tech-tag">JavaScript ES6+</span>
+                        <span class="tech-tag">Q-Learning</span>
+                        <span class="tech-tag">Reinforcement Learning</span>
+                        <span class="tech-tag">CSS3 Animations</span>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h3>👨‍💻 Desenvolvido por</h3>
+                    <p>Este projeto foi convertido de Processing para Web e aprimorado com design moderno e funcionalidades interativas.</p>
+                    <a href="https://github.com" target="_blank" class="github-link">
+                        <span>⭐ Ver no GitHub</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
